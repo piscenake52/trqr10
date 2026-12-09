@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主要生成AIサービス 比較一覧</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --surface: #181b21;
+    --surface-hover: #22262f;
+    --border: #2a2f3a;
+    --text: #e6e8ec;
+    --text-muted: #9aa0ab;
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --badge-us: #1e3a5f;
+    --badge-us-text: #93c5fd;
+    --badge-eu: #1e3f32;
+    --badge-eu-text: #6ee7b7;
+    --badge-cn: #451a24;
+    --badge-cn-text: #fda4af;
+    --badge-jp: #3b264f;
+    --badge-jp-text: #d8b4fe;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+  }
+  header {
+    max-width: 1600px;
+    margin: 0 auto 16px auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="search"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    min-width: 240px;
+    outline: none;
+  }
+  input[type="search"]:focus {
+    border-color: var(--accent);
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  button.filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button.filter-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  button.filter-btn.active {
+    background: var(--accent);
+    color: #0f1115;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .table-wrapper {
+    max-width: 1600px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+    max-height: calc(100vh - 100px);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    text-align: left;
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #13161b;
+  }
+  th {
+    padding: 12px 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:hover {
+    background-color: var(--surface-hover);
+  }
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-us { background: var(--badge-us); color: var(--badge-us-text); }
+  .badge-eu { background: var(--badge-eu); color: var(--badge-eu-text); }
+  .badge-cn { background: var(--badge-cn); color: var(--badge-cn-text); }
+  .badge-jp { background: var(--badge-jp); color: var(--badge-jp-text); }
+
+  .service-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #fff;
+    display: block;
+  }
+  .reading {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 2px;
+  }
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  a.url-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.8rem;
+    word-break: break-all;
+  }
+  a.url-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+  .col-wide {
+    min-width: 220px;
+  }
+  .col-med {
+    min-width: 160px;
+  }
+  .col-price {
+    min-width: 150px;
+    white-space: nowrap;
+  }
+  .empty-msg {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-muted);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>主要生成AIサービス 比較一覧</h1>
+  <div class="controls">
+    <div class="filter-group" id="categoryFilters">
+      <button class="filter-btn active" data-cat="all">すべて</button>
+      <button class="filter-btn" data-cat="米国大手">米国大手</button>
+      <button class="filter-btn" data-cat="検索・欧州">検索・欧州</button>
+      <button class="filter-btn" data-cat="中国系">中国系</button>
+      <button class="filter-btn" data-cat="日本国内">日本国内</button>
+    </div>
+    <input type="search" id="searchInput" placeholder="サービス名・特徴・資本などで検索...">
+  </div>
+</header>
+
+<div class="table-wrapper">
+  <table id="aiTable">
+    <thead>
+      <tr>
+        <th>カテゴリ</th>
+        <th>AIサービス（読み）</th>
+        <th>公式URL</th>
+        <th>開発元（国）</th>
+        <th>主な資本・出資元</th>
+        <th>特徴・得意なこと</th>
+        <th>苦手なこと</th>
+        <th>無料枠</th>
+        <th>主な個人向け課金枠</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-cat="米国大手">
+        <td><span class="badge badge-us">米国大手</span></td>
+        <td><span class="service-name">ChatGPT</span><span class="reading">チャットジーピーティー</span></td>
+        <td><div class="links"><a class="url-link" href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a></div></td>
+        <td class="col-med">OpenAI（米）</td>
+        <td class="col-med">Microsoft, Amazon, NVIDIA, SBG等</td>
+        <td class="col-wide">音声対話・画像生成・コーディングまで何でも高水準でこなす万能型</td>
+        <td class="col-wide">無料版では上位モデルの利用回数やファイル解析が厳しく制限される</td>
+        <td class="col-med">標準モデル中心・回数制限あり</td>
+        <td class="col-price">Go ($8/月)<br>Plus ($20/月)<br>Pro ($100〜$500/月)</td>
+      </tr>
+      <tr data-cat="米国大手">
+        <td><span class="badge badge-us">米国大手</span></td>
+        <td><span class="service-name">Claude</span><span class="reading">クロード</span></td>
+        <td><div class="links"><a class="url-link" href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a></div></td>
+        <td class="col-med">Anthropic（米）</td>
+        <td class="col-med">Amazon, Google, Sequoia等</td>
+        <td class="col-wide">自然な日本語文章作成、複雑な論理構成、プログラミング実装が極めて優秀</td>
+        <td class="col-wide">5時間ごとの総量制限があり、長文を読み込ませると無料枠が一瞬で尽きる</td>
+        <td class="col-med">5時間ごとの厳しめの上限あり</td>
+        <td class="col-price">Pro ($20/月)<br>Max ($100/月)<br>Ultra ($200/月)</td>
+      </tr>
+      <tr data-cat="米国大手">
+        <td><span class="badge badge-us">米国大手</span></td>
+        <td><span class="service-name">Gemini</span><span class="reading">ジェミニ</span></td>
+        <td><div class="links"><a class="url-link" href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a></div></td>
+        <td class="col-med">Google DeepMind（米/英）</td>
+        <td class="col-med">Alphabet（100%自己資本）</td>
+        <td class="col-wide">圧倒的な長文処理、Google検索・Workspace連携、画像/動画生成</td>
+        <td class="col-wide">指示が曖昧だと汎用的な回答になりやすく、細かいコード修正で余計な箇所を変えることがある</td>
+        <td class="col-med">日常モデル等は枠が広め</td>
+        <td class="col-price">AI Plus (725円/月)<br>AI Pro (2,900円/月)<br>AI Ultra (14,500円/月)</td>
+      </tr>
+      <tr data-cat="米国大手">
+        <td><span class="badge badge-us">米国大手</span></td>
+        <td><span class="service-name">Grok</span><span class="reading">グロック</span></td>
+        <td><div class="links"><a class="url-link" href="https://grok.com" target="_blank" rel="noopener">grok.com</a><a class="url-link" href="https://x.com/i/grok" target="_blank" rel="noopener">x.com/i/grok</a></div></td>
+        <td class="col-med">xAI（米）</td>
+        <td class="col-med">E・マスク, X, a16z, NVIDIA等</td>
+        <td class="col-wide">X（旧Twitter）のリアルタイム投稿・トレンド検索に唯一直接アクセス可能</td>
+        <td class="col-wide">ネット上の不確かな噂やSNSのバイアスをそのまま拾ってくることがある</td>
+        <td class="col-med">数時間ごとの厳しい回数制限あり</td>
+        <td class="col-price">Plus (1,280円/月)<br>Premium (5,280円/月)<br>Super (17,800円/月)</td>
+      </tr>
+      <tr data-cat="米国大手">
+        <td><span class="badge badge-us">米国大手</span></td>
+        <td><span class="service-name">Meta AI / Muse</span><span class="reading">メタエーアイ / ミューズ</span></td>
+        <td><div class="links"><a class="url-link" href="https://www.meta.ai" target="_blank" rel="noopener">meta.ai</a><a class="url-link" href="https://muse.meta.ai" target="_blank" rel="noopener">muse.meta.ai</a></div></td>
+        <td class="col-med">Meta（米）</td>
+        <td class="col-med">Meta Platforms（自己資本）</td>
+        <td class="col-wide">自律的にバックグラウンド作業や定期実行をこなすエージェント機能や高速生成</td>
+        <td class="col-wide">複雑な日本語のニュアンス調整や専門的な長文執筆はClaude等に一歩譲る</td>
+        <td class="col-med">基本チャット無料（Museトークン制限あり）</td>
+        <td class="col-price">Plus ($24.99/月)<br>Maximum (13,990円/月)</td>
+      </tr>
+      <tr data-cat="米国大手">
+        <td><span class="badge badge-us">米国大手</span></td>
+        <td><span class="service-name">Microsoft Copilot</span><span class="reading">マイクロソフト コパイロット</span></td>
+        <td><div class="links"><a class="url-link" href="https://copilot.microsoft.com" target="_blank" rel="noopener">copilot.microsoft.com</a></div></td>
+        <td class="col-med">Microsoft（米）</td>
+        <td class="col-med">Microsoft（自己資本）＋OpenAI提携</td>
+        <td class="col-wide">検索連動の回答やOffice製品との親和性が高く、アカウントがあればすぐ使える</td>
+        <td class="col-wide">1スレッドあたりの連続会話回数に上限があり、深い壁打ちには不向き</td>
+        <td class="col-med">標準利用可（スレッド回数制限あり）</td>
+        <td class="col-price">Personal ($9.99/月)<br>Premium ($19.99/月 / 3,200円/月)</td>
+      </tr>
+      <tr data-cat="検索・欧州">
+        <td><span class="badge badge-eu">検索・欧州</span></td>
+        <td><span class="service-name">Perplexity</span><span class="reading">パープレキシティ</span></td>
+        <td><div class="links"><a class="url-link" href="https://www.perplexity.ai" target="_blank" rel="noopener">perplexity.ai</a></div></td>
+        <td class="col-med">Perplexity AI（米）</td>
+        <td class="col-med">NVIDIA, J・ベゾス, SBG等</td>
+        <td class="col-wide"><strong>出典URL付きのWeb検索・調査特化型</strong>。複数サイト横断の事実整理に強い</td>
+        <td class="col-wide">ゼロからの小説執筆や大規模なプログラミング実装などの創作作業</td>
+        <td class="col-med">基本検索は無制限・高度なPro検索は1日少数回</td>
+        <td class="col-price">Pro ($20/月)<br>Max ($200/月)</td>
+      </tr>
+      <tr data-cat="検索・欧州">
+        <td><span class="badge badge-eu">検索・欧州</span></td>
+        <td><span class="service-name">Le Chat (Mistral)</span><span class="reading">ル・シャ / ミストラル</span></td>
+        <td><div class="links"><a class="url-link" href="https://chat.mistral.ai" target="_blank" rel="noopener">chat.mistral.ai</a></div></td>
+        <td class="col-med">Mistral AI（仏）</td>
+        <td class="col-med">a16z, Microsoft, NVIDIA, ASML等</td>
+        <td class="col-wide">欧州発の高速LLM。応答スピードが非常に速く、Web検索やコード実行も標準搭載</td>
+        <td class="col-wide">日本語の細かな表現力や最新トレンドの網羅性は米大手よりやや控えめ</td>
+        <td class="col-med">無料アカウントで回数制限付き利用可</td>
+        <td class="col-price">Pro ($14.99/月前後〜)</td>
+      </tr>
+      <tr data-cat="検索・欧州">
+        <td><span class="badge badge-eu">検索・欧州</span></td>
+        <td><span class="service-name">Command R</span><span class="reading">コマンド アール</span></td>
+        <td><div class="links"><a class="url-link" href="https://coral.cohere.com" target="_blank" rel="noopener">coral.cohere.com</a></div></td>
+        <td class="col-med">Cohere（加）</td>
+        <td class="col-med">NVIDIA, Oracle, 富士通等</td>
+        <td class="col-wide">社内文書検索（RAG）やビジネス文書の要約・多言語処理に特化</td>
+        <td class="col-wide">一般向けのエンタメ雑談や画像生成などのコンシューマー機能は薄い</td>
+        <td class="col-med">開発者向けPlaygroundでお試し無料枠あり</td>
+        <td class="col-price">基本はAPI従量課金・法人契約</td>
+      </tr>
+      <tr data-cat="中国系">
+        <td><span class="badge badge-cn">中国系</span></td>
+        <td><span class="service-name">DeepSeek</span><span class="reading">ディープシーク</span></td>
+        <td><div class="links"><a class="url-link" href="https://chat.deepseek.com" target="_blank" rel="noopener">chat.deepseek.com</a></div></td>
+        <td class="col-med">DeepSeek（中）</td>
+        <td class="col-med">幻方量化（親会社ファンド自己資金）</td>
+        <td class="col-wide">推論プロセスを可視化する高い論理力・数学・コーディング性能。無料枠が最強クラス</td>
+        <td class="col-wide">政治・検閲に関わる話題は回答を拒否。アクセス集中時にサーバーが重くなりやすい</td>
+        <td class="col-med"><strong>Web/アプリ版は完全無料（制限が非常に緩い）</strong></td>
+        <td class="col-price">個人向け月額サブスクなし（API従量課金のみ）</td>
+      </tr>
+      <tr data-cat="中国系">
+        <td><span class="badge badge-cn">中国系</span></td>
+        <td><span class="service-name">Qwen（通義千問）</span><span class="reading">クウェン / トンイーチェンウェン</span></td>
+        <td><div class="links"><a class="url-link" href="https://chat.qwen.ai" target="_blank" rel="noopener">chat.qwen.ai</a></div></td>
+        <td class="col-med">Alibaba Cloud（中）</td>
+        <td class="col-med">アリババグループ（自己資本）</td>
+        <td class="col-wide">コーディング・多言語処理・画像/動画理解まで幅広くこなす高性能オープンモデル群</td>
+        <td class="col-wide">サーバーが中国拠点のため、機密情報や個人情報の入力には注意が必要</td>
+        <td class="col-med">Qwen Chat（Web版）は無料利用可</td>
+        <td class="col-price">API従量課金（極めて安価）</td>
+      </tr>
+      <tr data-cat="中国系">
+        <td><span class="badge badge-cn">中国系</span></td>
+        <td><span class="service-name">Kimi</span><span class="reading">キミ</span></td>
+        <td><div class="links"><a class="url-link" href="https://kimi.moonshot.cn" target="_blank" rel="noopener">kimi.moonshot.cn</a></div></td>
+        <td class="col-med">Moonshot AI（中）</td>
+        <td class="col-med">アリババ, テンセント, 紅杉中国等</td>
+        <td class="col-wide">超長文ファイル（PDF・小説・コード全体）の一括読み込みと要約に特化</td>
+        <td class="col-wide">リアルタイムの最新ニュース検索（特に日本国内のローカル情報）はやや弱い</td>
+        <td class="col-med">基本チャット・長文読込が無料で利用可</td>
+        <td class="col-price">混雑時優先・拡張枠プランあり</td>
+      </tr>
+      <tr data-cat="日本国内">
+        <td><span class="badge badge-jp">日本国内</span></td>
+        <td><span class="service-name">Sakana AI</span><span class="reading">サカナエーアイ</span></td>
+        <td><div class="links"><a class="url-link" href="https://sakana.ai" target="_blank" rel="noopener">sakana.ai</a></div></td>
+        <td class="col-med">Sakana AI（日）</td>
+        <td class="col-med">NVIDIA, NTT, KDDI, ソニーG等</td>
+        <td class="col-wide">進化的アルゴリズムや日本の文化・業務に特化した独自モデル（Fugu等）を開発</td>
+        <td class="col-wide">一般個人向けの無料チャットアプリは提供していない</td>
+        <td class="col-med">一般向け無料チャットなし</td>
+        <td class="col-price">開発者向けAPIコンソール（従量課金）・法人向け</td>
+      </tr>
+      <tr data-cat="日本国内">
+        <td><span class="badge badge-jp">日本国内</span></td>
+        <td><span class="service-name">PLaMo</span><span class="reading">プラモ</span></td>
+        <td><div class="links"><a class="url-link" href="https://plamo.preferred.jp" target="_blank" rel="noopener">plamo.preferred.jp</a></div></td>
+        <td class="col-med">Preferred Networks（日）</td>
+        <td class="col-med">トヨタ, ファナック, NTT, 中外製薬等</td>
+        <td class="col-wide">純国産フルスクラッチ開発。日本の商習慣・敬語・専門知識の理解度が高い</td>
+        <td class="col-wide">一般向けの画像生成やエンタメ機能はない</td>
+        <td class="col-med">法人向けトライアル・APIお試し枠のみ</td>
+        <td class="col-price">API従量課金・法人向けライセンス</td>
+      </tr>
+      <tr data-cat="日本国内">
+        <td><span class="badge badge-jp">日本国内</span></td>
+        <td><span class="service-name">ELYZA LLM</span><span class="reading">イライザ エルエルエム</span></td>
+        <td><div class="links"><a class="url-link" href="https://elyza.ai" target="_blank" rel="noopener">elyza.ai</a></div></td>
+        <td class="col-med">ELYZA（日）</td>
+        <td class="col-med">KDDI（連結子会社）</td>
+        <td class="col-wide">日本語のビジネス文書作成・要約・コールセンター業務など実用タスクに強い</td>
+        <td class="col-wide">グローバルな最新情報の検索や大規模なプログラミング補助</td>
+        <td class="col-med">デモ環境・APIお試しクレジット</td>
+        <td class="col-price">API従量課金・法人向け導入</td>
+      </tr>
+      <tr data-cat="日本国内">
+        <td><span class="badge badge-jp">日本国内</span></td>
+        <td><span class="service-name">tsuzumi</span><span class="reading">ツヅミ</span></td>
+        <td><div class="links"><a class="url-link" href="https://www.rd.ntt/research/LLM_tsuzumi.html" target="_blank" rel="noopener">rd.ntt/.../LLM_tsuzumi.html</a></div></td>
+        <td class="col-med">NTT（日）</td>
+        <td class="col-med">NTT（自己資本）</td>
+        <td class="col-wide">超軽量で省電力（オンプレミス環境でも動作）かつ日本語の図表読解に強い</td>
+        <td class="col-wide">個人では契約・利用できない</td>
+        <td class="col-med">なし</td>
+        <td class="col-price">法人向け個別契約のみ</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="empty-msg" id="emptyMsg">一致するAIサービスが見つかりませんでした。</div>
+</div>
+
+<script>
+  const searchInput = document.getElementById('searchInput');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const rows = document.querySelectorAll('#aiTable tbody tr');
+  const emptyMsg = document.getElementById('emptyMsg');
+
+  let currentCat = 'all';
+
+  function filterTable() {
+    const query = searchInput.value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+      const cat = row.getAttribute('data-cat');
+      const text = row.textContent.toLowerCase();
+      const matchCat = (currentCat === 'all' || cat === currentCat);
+      const matchText = (!query || text.includes(query));
+
+      if (matchCat && matchText) {
+        row.style.display = '';
+        visibleCount++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.getAttribute('data-cat');
+      filterTable();
+    });
+  });
+
+  searchInput.addEventListener('input', filterTable);
+</script>
+
+</body>
+</html>
